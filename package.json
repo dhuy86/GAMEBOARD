@@ -1,0 +1,19 @@
+{
+  "name": "bay-tho",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bẫy Thỏ (Funny Bunny) — webgame nhiều người chơi, mỗi thiết bị một người chơi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}

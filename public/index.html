@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e8f7e4">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🐰</text></svg>">
+<title>Bẫy Thỏ — mỗi máy một người chơi</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- ---------------------------------------------------------------- -->
+<!-- Vào phòng                                                        -->
+<!-- ---------------------------------------------------------------- -->
+<section id="screen-entry" class="screen active">
+  <div class="hero">
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-rabbit">🐰</div>
+      <div class="hero-carrot">🥕</div>
+    </div>
+    <h1>Bẫy Thỏ</h1>
+    <p class="tagline">Cà rốt trên đỉnh đồi. Hố thì ở khắp nơi.</p>
+  </div>
+
+  <div class="card">
+    <label class="field">
+      <span class="label">Tên của bạn</span>
+      <input id="nameInput" maxlength="12" placeholder="Ví dụ: Huy" autocomplete="off" enterkeyhint="done">
+    </label>
+
+    <button id="createBtn" class="btn btn-primary">Tạo phòng mới</button>
+
+    <div class="divider"><span>hoặc vào phòng có sẵn</span></div>
+
+    <div class="join-row">
+      <input id="codeInput" class="code-input" maxlength="4" placeholder="MÃ" autocomplete="off"
+             autocapitalize="characters" spellcheck="false">
+      <button id="joinBtn" class="btn">Vào phòng</button>
+    </div>
+    <p id="entryError" class="error" hidden></p>
+  </div>
+
+  <details class="rules">
+    <summary>Cách chơi</summary>
+    <ul>
+      <li><b>2–4 người</b>, mỗi người 4 chú thỏ cùng màu, tất cả xuất phát từ chuồng.</li>
+      <li>Tới lượt, bạn rút 1 lá: <b>đi 1</b>, <b>đi 2</b>, <b>đi 3</b> bước — hoặc <b>XOAY CÀ RỐT</b>.</li>
+      <li>Thẻ bước đi: chọn 1 trong 4 chú thỏ của mình, cho nó tiến đúng số bước. Không được vượt quá cà rốt.</li>
+      <li>Bước vào ô đang <b>mở nắp</b> là rơi xuống hố, mất chú thỏ đó. Đứng trên nắp <b>đóng</b> thì an toàn… cho tới lần xoay sau.</li>
+      <li>Thẻ XOAY CÀ RỐT: cà rốt xoay một nấc, một số nắp mở ra — thỏ nào đang đứng đó thì rơi.</li>
+      <li>Chú thỏ đầu tiên chạm tới củ cà rốt thắng. Hết sạch 4 thỏ thì ngồi ngoài xem.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ---------------------------------------------------------------- -->
+<!-- Phòng chờ                                                        -->
+<!-- ---------------------------------------------------------------- -->
+<section id="screen-lobby" class="screen">
+  <div class="card">
+    <div class="lobby-head">
+      <div>
+        <div class="label">Mã phòng</div>
+        <div id="lobbyCode" class="room-code">----</div>
+      </div>
+      <button id="copyBtn" class="btn btn-ghost">Chép link</button>
+    </div>
+
+    <div class="qr-wrap">
+      <img id="qrImg" alt="Mã QR vào phòng" width="180" height="180">
+      <div id="qrFail" class="qr-fail" hidden>
+        <div>Không tải được mã QR</div>
+        <div class="hint">Mở link bên dưới bằng điện thoại</div>
+      </div>
+    </div>
+
+    <p class="hint center">Quét mã bằng điện thoại khác (cùng wifi)<br>
+      hoặc mở <b id="joinUrl" class="mono"></b></p>
+
+    <div class="label" style="margin-top:18px">Người chơi <span id="playerCount" class="muted">0/4</span></div>
+    <div id="lobbyPlayers" class="player-list"></div>
+
+    <button id="startBtn" class="btn btn-primary">Bắt đầu</button>
+    <p id="lobbyHint" class="hint center"></p>
+  </div>
+</section>
+
+<!-- ---------------------------------------------------------------- -->
+<!-- Trong ván                                                        -->
+<!-- ---------------------------------------------------------------- -->
+<section id="screen-game" class="screen">
+  <header class="gamebar">
+    <button id="quitBtn" class="icon-btn" title="Rời phòng">✕</button>
+    <div id="turnBadge" class="turn-badge">Đang chờ…</div>
+    <div id="carrotBadge" class="carrot-badge" title="Nấc cà rốt">🥕<span id="carrotNum">0</span></div>
+  </header>
+
+  <div id="boardWrap" class="board-wrap">
+    <div class="hill-art" aria-hidden="true"></div>
+    <div class="hill">
+      <div class="summit-zone">
+        <button id="carrot" class="carrot" type="button" aria-label="Cà rốt" disabled><span class="carrot-emoji">🥕</span></button>
+      </div>
+      <div id="grid" class="grid"></div>
+    </div>
+    <div id="burrow" class="burrow" aria-hidden="true"></div>
+    <div id="tokens" class="tokens"></div>
+  </div>
+
+  <div class="hud">
+    <div class="hud-top">
+      <div id="cardSlot" class="card-slot">
+        <div class="card-slot-inner"><span class="card-empty">?</span></div>
+      </div>
+      <div class="hud-text">
+        <div id="prompt" class="prompt">Chờ mọi người vào phòng…</div>
+        <button id="drawBtn" class="btn btn-primary btn-draw" hidden>Rút bài</button>
+      </div>
+    </div>
+    <div id="tray" class="tray"></div>
+    <div id="log" class="log"></div>
+  </div>
+</section>
+
+<!-- Overlay -->
+<div id="overlay" class="overlay" hidden>
+  <div class="overlay-card">
+    <div id="overlayEmoji" class="overlay-emoji">🥕</div>
+    <h2 id="overlayTitle">Kết thúc</h2>
+    <p id="overlayText" class="muted"></p>
+    <div id="overlayScores" class="overlay-scores"></div>
+    <button id="againBtn" class="btn btn-primary" hidden>Chơi ván mới</button>
+    <button id="closeOverlay" class="btn btn-ghost">Xem bàn cờ</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="/app.js"></script>
+</body>
+</html>
